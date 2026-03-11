@@ -1,0 +1,48 @@
+services:
+  mariadb:
+    build: ./requirements/mariadb
+    container_name: mariadb
+    env_file:
+      - .env
+    volumes:
+      - /home/ekrama10/data/mariadb_data:/var/lib/mysql
+    networks:
+      - inception
+    restart: always
+
+  wordpress:
+    build: ./requirements/wordpress
+    container_name: wordpress
+    env_file:
+      - .env
+    volumes:
+      - /home/ekrama10/data/wp_files:/var/www/html
+    depends_on:
+      - mariadb
+    networks:
+      - inception
+    restart: always
+  
+  nginx:
+    build: ./requirements/nginx
+    container_name: nginx
+    env_file:
+      - .env
+    volumes:
+      - /home/ekrama10/data/wp_files:/var/www/html
+    ports:
+      - "443:443"
+    depends_on:
+      - wordpress
+    networks:
+      - inception
+    restart: always
+
+
+volumes:
+  mariadb_data:
+  wp_files:
+
+networks:
+  inception:
+

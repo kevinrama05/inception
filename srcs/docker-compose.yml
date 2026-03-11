@@ -1,0 +1,51 @@
+services:
+  mariadb:
+    build: ./requirements/mariadb
+    container_name: mariadb
+    env_file:
+      - /home/kerama/env/.env
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - inception
+    restart: always
+  wordpress:
+    build: ./requirements/wordpress
+    container_name: wordpress
+    env_file:
+      - /home/kerama/env/.env
+    volumes:
+      - wp_files:/var/www/html
+    depends_on:
+      - mariadb
+    networks:
+      - inception
+    restart: always
+  nginx:
+    build: ./requirements/nginx
+    container_name: nginx
+    env_file:
+      - /home/kerama/env/.env
+    volumes:
+      - wp_files:/var/www/html
+    ports:
+      - "443:443"
+    depends_on:
+      - wordpress
+    networks:
+      - inception
+    restart: always
+volumes:
+  mariadb_data:
+    driver_opts:
+      type: none
+      o: bind
+      device: ${DATA_PATH}/mysql
+  wp_files:
+    driver_opts:
+      type: none
+      o: bind
+      device: ${DATA_PATH}/wordpress
+networks:
+  inception:
+    driver: bridge
